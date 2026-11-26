@@ -63,7 +63,9 @@ export default function Sidebar({ permisos }: SidebarProps) {
       className="d-flex flex-column text-white"
       style={{
         width: abierto ? "230px" : "68px",
-        minHeight: "100vh",
+        height: "100vh",
+        position: "sticky",
+        top: 0,
         transition: "width 0.15s ease",
         flexShrink: 0,
         background: "#1f2a44",
@@ -83,7 +85,7 @@ export default function Sidebar({ permisos }: SidebarProps) {
 
       <hr className="text-white-50 my-0 opacity-25" />
 
-      <nav className="flex-grow-1 mt-2">
+      <nav className="flex-grow-1 mt-2" style={{ overflowY: "auto", minHeight: 0 }}>
         <ul className="nav flex-column">
           {enlaces.map((enlace) => {
             // Un enlace cuya ruta es prefijo de otro (por ejemplo /administrador

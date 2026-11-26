@@ -2,8 +2,12 @@
 
 import { Fragment, FormEvent, useEffect, useState } from "react";
 import { claseColorEstado, claseTextoEstado } from "@/lib/estados";
+import Paginacion from "@/components/Paginacion";
 
 const API = process.env.NEXT_PUBLIC_API_URL;
+
+/** Pedidos que se muestran por página. */
+const TAMANO_PAGINA = 5;
 
 type Proveedor = {
   _id: string;
@@ -63,6 +67,7 @@ const ESTADOS_SIN_ACCIONES = ["EN COLA", "DESCARGANDO", "FINALIZADO"];
 export default function PedidosPage() {
   const [proveedores, setProveedores] = useState<Proveedor[]>([]);
   const [pedidos, setPedidos] = useState<Pedido[]>([]);
+  const [pagina, setPagina] = useState(1);
 
   // --- Formulario principal: crear o editar ---
   const [idEditando, setIdEditando] = useState<string | null>(null);
@@ -321,6 +326,11 @@ export default function PedidosPage() {
     }
   }
 
+  const totalPaginas = Math.max(1, Math.ceil(pedidos.length / TAMANO_PAGINA));
+  // Si la lista se achica (se inactiva/cancela un pedido), la página pedida puede quedar fuera de rango.
+  const paginaActual = Math.min(pagina, totalPaginas);
+  const pedidosPagina = pedidos.slice((paginaActual - 1) * TAMANO_PAGINA, paginaActual * TAMANO_PAGINA);
+
   return (
     <main className="container py-4">
       <h1 className="h3 mb-4">Agenda de pedidos</h1>
@@ -488,7 +498,7 @@ export default function PedidosPage() {
             </tr>
           </thead>
           <tbody>
-            {pedidos.map((p) => {
+            {pedidosPagina.map((p) => {
               const accionable = ESTADOS_ACCIONABLES.includes(p.estado);
               const sinAcciones = ESTADOS_SIN_ACCIONES.includes(p.estado);
               return (
@@ -636,6 +646,8 @@ export default function PedidosPage() {
           </tbody>
         </table>
       </div>
+
+      <Paginacion paginaActual={paginaActual} totalPaginas={totalPaginas} onCambiarPagina={setPagina} />
     </main>
   );
 }

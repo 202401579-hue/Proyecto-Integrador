@@ -9,7 +9,7 @@ export default function NavbarPrivado({ roles }: NavbarPrivadoProps) {
   return (
     <nav
       className="navbar navbar-light bg-white shadow-sm px-4 d-flex justify-content-between"
-      style={{ minHeight: "64px" }}
+      style={{ minHeight: "64px", position: "sticky", top: 0, zIndex: 1020 }}
     >
       <span className="navbar-brand mb-0 h5 text-dark fw-semibold">
         Sistema de Gestión Logística

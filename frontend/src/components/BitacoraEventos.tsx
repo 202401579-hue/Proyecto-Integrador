@@ -2,6 +2,10 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { obtenerToken } from "@/lib/session";
+import Paginacion from "@/components/Paginacion";
+
+/** Eventos que se muestran por página. */
+const TAMANO_PAGINA = 14;
 
 const API = process.env.NEXT_PUBLIC_API_URL;
 
@@ -182,6 +186,8 @@ export default function BitacoraEventos() {
   // aplica del lado del cliente sobre lo que ya se trajo.
   const [numeroPedido, setNumeroPedido] = useState("");
 
+  const [pagina, setPagina] = useState(1);
+
   useEffect(() => {
     const controlador = new AbortController();
 
@@ -221,17 +227,31 @@ export default function BitacoraEventos() {
     return () => controlador.abort();
   }, [accion, desde, hasta]);
 
+  // Cualquier cambio de filtro vuelve a la primera página.
+  useEffect(() => {
+    setPagina(1);
+  }, [accion, desde, hasta, numeroPedido]);
+
   const eventosFiltrados = useMemo(() => {
     const filtro = numeroPedido.trim().toUpperCase();
     if (!filtro) return eventos;
     return eventos.filter((evento) => evento.pedidoId?.numeroPedido?.toUpperCase().includes(filtro));
   }, [eventos, numeroPedido]);
 
+  const totalPaginas = Math.max(1, Math.ceil(eventosFiltrados.length / TAMANO_PAGINA));
+  // Si un filtro reduce la lista, la página pedida puede haber quedado fuera de rango.
+  const paginaActual = Math.min(pagina, totalPaginas);
+  const eventosPagina = eventosFiltrados.slice(
+    (paginaActual - 1) * TAMANO_PAGINA,
+    paginaActual * TAMANO_PAGINA
+  );
+
   function limpiarFiltros() {
     setAccion("");
     setDesde("");
     setHasta("");
     setNumeroPedido("");
+    setPagina(1);
   }
 
   return (
@@ -336,7 +356,7 @@ export default function BitacoraEventos() {
             )}
 
             {estado === "lista" &&
-              eventosFiltrados.map((evento) => (
+              eventosPagina.map((evento) => (
                 <tr key={evento._id}>
                   <td>{formatearFechaHora(evento.fechaHora)}</td>
                   <td>
@@ -372,6 +392,14 @@ export default function BitacoraEventos() {
           </tbody>
         </table>
       </div>
+
+      {estado === "lista" && (
+        <Paginacion
+          paginaActual={paginaActual}
+          totalPaginas={totalPaginas}
+          onCambiarPagina={setPagina}
+        />
+      )}
     </main>
   );
 }
