@@ -157,6 +157,64 @@ export const casosDeRbac: DefinicionCaso[] = [
           'El mismo token gana cola según la base de datos'
         );
         anotar('La revocación se comprobó con el mismo JWT: checkPermission recargó MongoDB.');
+
+        // --- HU-006 (administración de usuarios): editar, autoprotección y baja ---
+        const nuevoNombre = 'Usuario RBAC QA (editado)';
+        const edicion = await api('PUT', `/api/usuarios/${usuarioId}`, 'admin', { nombre: nuevoNombre });
+        verificarIgual(edicion.estado, 200, 'PUT /api/usuarios/:id cambia el nombre del usuario QA');
+
+        const releido = await api<{ nombre: string }>('GET', `/api/usuarios/${usuarioId}`, 'admin');
+        verificarIgual(releido.cuerpo.nombre, nuevoNombre, 'El nombre nuevo persiste al releerlo');
+
+        const perfilAdmin = await api<{ usuario: { id: string } }>('GET', '/api/auth/perfil', 'admin');
+        const idAdmin = perfilAdmin.cuerpo.usuario.id;
+
+        const autoedicionDeRoles = await api<{ mensaje?: string }>(
+          'PUT',
+          `/api/usuarios/${idAdmin}`,
+          'admin',
+          { roles: [rolId] }
+        );
+        verificarIgual(autoedicionDeRoles.estado, 409, 'El admin no puede cambiar sus propios roles');
+        verificarIgual(
+          autoedicionDeRoles.cuerpo.mensaje,
+          'No puede modificar sus propios roles.',
+          'Mensaje exacto de autoprotección de roles'
+        );
+
+        const mfaReiniciado = await api<{ mensaje?: string }>(
+          'POST',
+          `/api/usuarios/${usuarioId}/mfa/reiniciar`,
+          'admin'
+        );
+        verificarIgual(mfaReiniciado.estado, 200, 'POST mfa/reiniciar responde 200 para el usuario QA');
+        verificarIgual(
+          mfaReiniciado.cuerpo.mensaje,
+          'El usuario no tenía la verificación en dos pasos activada; quedó limpia igual.',
+          'Mensaje exacto cuando el usuario QA nunca configuró MFA'
+        );
+
+        const autobaja = await api<{ mensaje?: string }>('DELETE', `/api/usuarios/${idAdmin}`, 'admin');
+        verificarIgual(autobaja.estado, 409, 'El admin no puede darse de baja a sí mismo');
+        verificarIgual(
+          autobaja.cuerpo.mensaje,
+          'No puede darse de baja a sí mismo. Pídale la baja a otro administrador.',
+          'Mensaje exacto de autoprotección de baja'
+        );
+
+        // Reemplaza el DELETE suelto que antes solo vivía en el finally: acá
+        // se verifica de verdad, y el finally queda como red de seguridad
+        // por si algo de lo de arriba falla antes de llegar hasta acá.
+        const idUsuarioQaDeBaja = usuarioId;
+        const bajaDelUsuarioQa = await api('DELETE', `/api/usuarios/${usuarioId}`, 'admin');
+        verificarIgual(bajaDelUsuarioQa.estado, 200, 'DELETE /api/usuarios/:id da de baja al usuario QA');
+        usuarioId = undefined;
+
+        const listado = await api<Array<{ _id: string }>>('GET', '/api/usuarios', 'admin');
+        verificar(
+          !listado.cuerpo.some((u) => u._id === idUsuarioQaDeBaja),
+          'El usuario QA ya no aparece activo en el listado'
+        );
       } finally {
         if (usuarioId) await api('DELETE', `/api/usuarios/${usuarioId}`, 'admin');
         if (rolId) await api('DELETE', `/api/roles/${rolId}`, 'admin');

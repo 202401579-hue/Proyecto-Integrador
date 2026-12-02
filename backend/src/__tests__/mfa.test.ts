@@ -20,7 +20,9 @@ import { CANTIDAD_CODIGOS_RECUPERACION } from '../models/Usuario';
  * PU-21 a PU-25 — Segundo factor: formato del codigo, codigos de
  * recuperacion y limite de intentos (Sprint 5).
  *
- * HU-006 / CU-06. Nada de esto toca Express ni MongoDB: son las piezas
+ * HU-006 / CU-06 (numeración antigua, pre-Sprint 7; la vigente lo
+ * clasifica como HU-004 — ver docs/autoevaluacion/matriz-qa-vigente.md).
+ * Nada de esto toca Express ni MongoDB: son las piezas
  * puras del MFA, y poder ejercitarlas sueltas importa porque son las que
  * deciden si un codigo entra o no.
  */

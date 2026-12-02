@@ -3,7 +3,9 @@ import { decidirPasoDeLogin, PASOS_DE_LOGIN } from '../services/login';
 /**
  * PU-19 y PU-20 — Decision del paso siguiente del login (Sprint 5).
  *
- * HU-006 / CU-06: con las credenciales ya validadas, el sistema decide si
+ * HU-006 / CU-06 (numeración antigua, pre-Sprint 7; la vigente lo
+ * clasifica como HU-004 — ver docs/autoevaluacion/matriz-qa-vigente.md):
+ * con las credenciales ya validadas, el sistema decide si
  * la sesion se abre en el acto, si hay que pedir el codigo del segundo
  * factor o si hay que mandar al usuario a configurarlo.
  *
